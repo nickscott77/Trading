@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Watchlist – Strong Buy &amp; R/C ≥ 2.0</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#0F172A;color:#E2E8F0;min-height:100vh}
+  header{background:linear-gradient(135deg,#0D1B2A 0%,#1B3A5C 100%);padding:32px 40px 24px;border-bottom:1px solid #1E3A5F}
+  header h1{font-size:1.9rem;font-weight:800;letter-spacing:-.5px;color:#F1F5F9}
+  header p{margin-top:6px;color:#94A3B8;font-size:.95rem}
+  .header-meta{display:flex;gap:24px;margin-top:16px;flex-wrap:wrap}
+  .meta-chip{background:#1E3A5F;border:1px solid #2D5A8E;border-radius:20px;padding:5px 14px;font-size:.82rem;color:#93C5FD}
+  .filter-bar{background:#0D1B2A;border-bottom:1px solid #1E293B;padding:12px 40px;display:flex;gap:10px;flex-wrap:wrap}
+  .filter-btn{background:#1E293B;border:1px solid #334155;color:#94A3B8;padding:6px 16px;border-radius:20px;cursor:pointer;font-size:.85rem;transition:all .2s}
+  .filter-btn:hover,.filter-btn.active{background:#2D5A8E;color:#F1F5F9;border-color:#3B82F6}
+  main{padding:32px 40px;max-width:1400px;margin:0 auto}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:20px}
+  .card{background:#1E293B;border:1px solid #334155;border-radius:14px;overflow:hidden;text-decoration:none;color:inherit;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+  .card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,.5)}
+  .card-top{padding:18px 20px 14px;border-left:4px solid}
+  .card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .sector-badge{font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:12px;letter-spacing:.3px}
+  .flag-country{font-size:.82rem;color:#94A3B8}
+  .card-title{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+  .ticker{font-size:1.5rem;font-weight:900;letter-spacing:-.5px}
+  .company{font-size:.95rem;color:#94A3B8;font-weight:500}
+  .price-row{display:flex;align-items:baseline;gap:10px}
+  .price{font-size:1.25rem;font-weight:700;color:#F1F5F9}
+  .change{font-size:.85rem;font-weight:600}
+  .pos{color:#4ADE80}.neg{color:#F87171}
+  .card-body{padding:14px 20px;flex:1}
+  .metrics-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+  .metric{background:#0F172A;border-radius:8px;padding:8px 10px}
+  .metric-label{display:block;font-size:.72rem;color:#64748B;margin-bottom:2px;text-transform:uppercase;letter-spacing:.5px}
+  .metric-val{font-size:1rem;font-weight:700;color:#F1F5F9}
+  .upside-val{color:#4ADE80}
+  .stop-val{color:#FB923C}
+  .rc-green{color:#4ADE80}.rc-yellow{color:#FBBF24}.rc-red{color:#F87171}
+  .upside-bar-wrap{background:#0F172A;border-radius:20px;height:6px;margin-bottom:12px;overflow:hidden}
+  .upside-bar{height:100%;border-radius:20px;transition:width .5s}
+  .rating-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+  .strong-buy-badge{background:#14532D;color:#4ADE80;font-size:.78rem;font-weight:700;padding:3px 10px;border-radius:12px;border:1px solid #166534}
+  .analyst-counts{font-size:.8rem;color:#94A3B8}
+  .buy-dot{color:#4ADE80}.hold-dot{color:#FBBF24}.sell-dot{color:#F87171}
+  .last-action{font-size:.78rem;color:#64748B;line-height:1.4}
+  .last-action em{color:#94A3B8}
+  .card-arrow{text-align:right;padding:10px 20px 14px;font-size:.88rem;font-weight:700;border-top:1px solid #334155}
+  footer{text-align:center;padding:24px;color:#475569;font-size:.82rem;border-top:1px solid #1E293B;margin-top:20px}
+  @media(max-width:600px){main{padding:16px}.grid{grid-template-columns:1fr}header{padding:20px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>📊 Watchlist – Strong Buy &amp; R/C ≥ 2.0</h1>
+  <p>Internationale Aktienauswahl · Anlagehorizont &lt; 1 Jahr · Leicht spekulativ</p>
+  <div class="header-meta">
+    <span class="meta-chip">📅 Stand: 25.03.2026</span>
+    <span class="meta-chip">🌍 US · Kanada · Taiwan</span>
+    <span class="meta-chip">✅ 9 Titel nach striktem Filter</span>
+    <span class="meta-chip">⭐ Nur Strong Buy</span>
+    <span class="meta-chip">📈 R/C ≥ 2.0</span>
+    <span class="meta-chip">🗓 Ratings max. 4 Wochen alt</span>
+  </div>
+</header>
+<div class="filter-bar">
+  <button class="filter-btn active" onclick="filterCards('all',this)">Alle (9)</button>
+  <button class="filter-btn" onclick="filterCards('Halbleiter',this)">Halbleiter (3)</button>
+  <button class="filter-btn" onclick="filterCards('Rechenzentren',this)">Rechenzentren (1)</button>
+  <button class="filter-btn" onclick="filterCards('Energie',this)">Energie (2)</button>
+  <button class="filter-btn" onclick="filterCards('Gold',this)">Gold (3)</button>
+</div>
+<main>
+  <div class="grid" id="grid">
+        <a class="card" href="stocks/NVDA.html">
+          <div class="card-top" style="border-color:#8B5CF6">
+            <div class="card-header">
+              <span class="sector-badge" style="background:#8B5CF620;color:#8B5CF6">Halbleiter</span>
+              <span class="flag-country">🇺🇸 USA</span>
+            </div>
+            <div class="card-title">
+              <span class="ticker" style="color:#8B5CF6">NVDA</span>
+              <span class="company">NVIDIA</span>
+            </div>
+            <div class="price-row">
+              <span class="price">$176.32</span>
+              <span class="change pos">▲ 64.5% (12M)</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="metrics-grid">
+              <div class="metric">
+                <span class="metric-label">Kursziel Ø</span>
+                <span class="metric-val">$274.03</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Stopkurs</span>
+                <span class="metric-val stop-val">$148.00</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Upside</span>
+                <span class="metric-val upside-val">+55.4%</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">R/C</span>
+                <span class="metric-val rc-green">3.5</span>
+              </div>
+            </div>
+            <div class="upside-bar-wrap">
+              <div class="upside-bar" style="width:79.16612652320455%;background:#8B5CF6"></div>
+            </div>
+            <div class="rating-row">
+              <span class="strong-buy-badge">⭐ Strong Buy</span>
+              <span class="analyst-counts">
+                <span class="buy-dot">▲41 Buy</span>
+                <span class="hold-dot"> · 1 Hold</span>
+                
+              </span>
+            </div>
+            <div class="last-action">🗓 JP Morgan Overweight bestätigt <em>(26.02.2026)</em></div>
+          </div>
+          <div class="card-arrow" style="color:#8B5CF6">Details →</div>
+        </a>
+        <a class="card" href="stocks/AVGO.html">
+          <div class="card-top" style="border-color:#6D28D9">
+            <div class="card-header">
+              <span class="sector-badge" style="background:#6D28D920;color:#6D28D9">Halbleiter</span>
+              <span class="flag-country">🇺🇸 USA</span>
+            </div>
+            <div class="card-title">
+              <span class="ticker" style="color:#6D28D9">AVGO</span>
+              <span class="company">Broadcom</span>
+            </div>
+            <div class="price-row">
+              <span class="price">$321.50</span>
+              <span class="change pos">▲ 74.1% (12M)</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="metrics-grid">
+              <div class="metric">
+                <span class="metric-label">Kursziel Ø</span>
+                <span class="metric-val">$431.24</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Stopkurs</span>
+                <span class="metric-val stop-val">$270.00</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Upside</span>
+                <span class="metric-val upside-val">+34.1%</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">R/C</span>
+                <span class="metric-val rc-yellow">2.1</span>
+              </div>
+            </div>
+            <div class="upside-bar-wrap">
+              <div class="upside-bar" style="width:48.76249722283937%;background:#6D28D9"></div>
+            </div>
+            <div class="rating-row">
+              <span class="strong-buy-badge">⭐ Strong Buy</span>
+              <span class="analyst-counts">
+                <span class="buy-dot">▲29 Buy</span>
+                
+                
+              </span>
+            </div>
+            <div class="last-action">🗓 Q1-Zahlen: Revenue +29% YoY <em>(06.03.2026)</em></div>
+          </div>
+          <div class="card-arrow" style="color:#6D28D9">Details →</div>
+        </a>
+        <a class="card" href="stocks/TSM.html">
+          <div class="card-top" style="border-color:#7C3AED">
+            <div class="card-header">
+              <span class="sector-badge" style="background:#7C3AED20;color:#7C3AED">Halbleiter</span>
+              <span class="flag-country">🇹🇼 Taiwan</span>
+            </div>
+            <div class="card-title">
+              <span class="ticker" style="color:#7C3AED">TSM</span>
+              <span class="company">TSMC</span>
+            </div>
+            <div class="price-row">
+              <span class="price">$329.24</span>
+              <span class="change pos">▲ 91.3% (12M)</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="metrics-grid">
+              <div class="metric">
+                <span class="metric-label">Kursziel Ø</span>
+                <span class="metric-val">$430.65</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Stopkurs</span>
+                <span class="metric-val stop-val">$280.00</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Upside</span>
+                <span class="metric-val upside-val">+30.8%</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">R/C</span>
+                <span class="metric-val rc-yellow">2.1</span>
+              </div>
+            </div>
+            <div class="upside-bar-wrap">
+              <div class="upside-bar" style="width:44.00177031084574%;background:#7C3AED"></div>
+            </div>
+            <div class="rating-row">
+              <span class="strong-buy-badge">⭐ Strong Buy</span>
+              <span class="analyst-counts">
+                <span class="buy-dot">▲18 Buy</span>
+                
+                
+              </span>
+            </div>
+            <div class="last-action">🗓 Goldman Sachs Kursziel +35% <em>(05.01.2026)</em></div>
+          </div>
+          <div class="card-arrow" style="color:#7C3AED">Details →</div>
+        </a>
+        <a class="card" href="stocks/MRVL.html">
+          <div class="card-top" style="border-color:#2563EB">
+            <div class="card-header">
+              <span class="sector-badge" style="background:#2563EB20;color:#2563EB">Rechenzentren</span>
+              <span class="flag-country">🇺🇸 USA</span>
+            </div>
+            <div class="card-title">
+              <span class="ticker" style="color:#2563EB">MRVL</span>
+              <span class="company">Marvell Technology</span>
+            </div>
+            <div class="price-row">
+              <span class="price">$96.35</span>
+              <span class="change pos">▲ 71.4% (12M)</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="metrics-grid">
+              <div class="metric">
+                <span class="metric-label">Kursziel Ø</span>
+                <span class="metric-val">$131.40</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Stopkurs</span>
+                <span class="metric-val stop-val">$81.00</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Upside</span>
+                <span class="metric-val upside-val">+36.4%</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">R/C</span>
+                <span class="metric-val rc-yellow">2.3</span>
+              </div>
+            </div>
+            <div class="upside-bar-wrap">
+              <div class="upside-bar" style="width:51.96827044258286%;background:#2563EB"></div>
+            </div>
+            <div class="rating-row">
+              <span class="strong-buy-badge">⭐ Strong Buy</span>
+              <span class="analyst-counts">
+                <span class="buy-dot">▲32 Buy</span>
+                
+                
+              </span>
+            </div>
+            <div class="last-action">🗓 AI-Netzwerk-Nachfrage +45% <em>(10.03.2026)</em></div>
+          </div>
+          <div class="card-arrow" style="color:#2563EB">Details →</div>
+        </a>
+        <a class="card" href="stocks/VST.html">
+          <div class="card-top" style="border-color:#16A34A">
+            <div class="card-header">
+              <span class="sector-badge" style="background:#16A34A20;color:#16A34A">Energie</span>
+              <span class="flag-country">🇺🇸 USA</span>
+            </div>
+            <div class="card-title">
+              <span class="ticker" style="color:#16A34A">VST</span>
+              <span class="company">Vistra Corp</span>
+            </div>
+            <div class="price-row">
+              <span class="price">$146.02</span>
+              <span class="change pos">▲ 39.0% (12M)</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="metrics-grid">
+              <div class="metric">
+                <span class="metric-label">Kursziel Ø</span>
+                <span class="metric-val">$230.00</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Stopkurs</span>
+                <span class="metric-val stop-val">$122.00</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Upside</span>
+                <span class="metric-val upside-val">+57.5%</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">R/C</span>
+                <span class="metric-val rc-green">3.5</span>
+              </div>
+            </div>
+            <div class="upside-bar-wrap">
+              <div class="upside-bar" style="width:82.1609564247559%;background:#16A34A"></div>
+            </div>
+            <div class="rating-row">
+              <span class="strong-buy-badge">⭐ Strong Buy</span>
+              <span class="analyst-counts">
+                <span class="buy-dot">▲11 Buy</span>
+                
+                
+              </span>
+            </div>
+            <div class="last-action">🗓 BMO Outperform bestätigt PT $241 <em>(02.03.2026)</em></div>
+          </div>
+          <div class="card-arrow" style="color:#16A34A">Details →</div>
+        </a>
+        <a class="card" href="stocks/CEG.html">
+          <div class="card-top" style="border-color:#15803D">
+            <div class="card-header">
+              <span class="sector-badge" style="background:#15803D20;color:#15803D">Energie</span>
+              <span class="flag-country">🇺🇸 USA</span>
+            </div>
+            <div class="card-title">
+              <span class="ticker" style="color:#15803D">CEG</span>
+              <span class="company">Constellation Energy</span>
+            </div>
+            <div class="price-row">
+              <span class="price">$307.69</span>
+              <span class="change pos">▲ 33.9% (12M)</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="metrics-grid">
+              <div class="metric">
+                <span class="metric-label">Kursziel Ø</span>
+                <span class="metric-val">$399.00</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Stopkurs</span>
+                <span class="metric-val stop-val">$258.00</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Upside</span>
+                <span class="metric-val upside-val">+29.7%</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">R/C</span>
+                <span class="metric-val rc-red">1.8</span>
+              </div>
+            </div>
+            <div class="upside-bar-wrap">
+              <div class="upside-bar" style="width:42.39424652827753%;background:#15803D"></div>
+            </div>
+            <div class="rating-row">
+              <span class="strong-buy-badge">⭐ Strong Buy</span>
+              <span class="analyst-counts">
+                <span class="buy-dot">▲14 Buy</span>
+                <span class="hold-dot"> · 5 Hold</span>
+                
+              </span>
+            </div>
+            <div class="last-action">🗓 Morgan Stanley Overweight <em>(11.03.2026)</em></div>
+          </div>
+          <div class="card-arrow" style="color:#15803D">Details →</div>
+        </a>
+        <a class="card" href="stocks/B.html">
+          <div class="card-top" style="border-color:#D97706">
+            <div class="card-header">
+              <span class="sector-badge" style="background:#D9770620;color:#D97706">Gold</span>
+              <span class="flag-country">🇨🇦 Kanada</span>
+            </div>
+            <div class="card-title">
+              <span class="ticker" style="color:#D97706">B</span>
+              <span class="company">Barrick Mining</span>
+            </div>
+            <div class="price-row">
+              <span class="price">$37.39</span>
+              <span class="change pos">▲ 126.7% (12M)</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="metrics-grid">
+              <div class="metric">
+                <span class="metric-label">Kursziel Ø</span>
+                <span class="metric-val">$51.13</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Stopkurs</span>
+                <span class="metric-val stop-val">$31.40</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Upside</span>
+                <span class="metric-val upside-val">+36.7%</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">R/C</span>
+                <span class="metric-val rc-yellow">2.3</span>
+              </div>
+            </div>
+            <div class="upside-bar-wrap">
+              <div class="upside-bar" style="width:52.496847896687434%;background:#D97706"></div>
+            </div>
+            <div class="rating-row">
+              <span class="strong-buy-badge">⭐ Strong Buy</span>
+              <span class="analyst-counts">
+                <span class="buy-dot">▲8 Buy</span>
+                <span class="hold-dot"> · 2 Hold</span>
+                
+              </span>
+            </div>
+            <div class="last-action">🗓 Konsens Strong Buy, PT $51 <em>(15.03.2026)</em></div>
+          </div>
+          <div class="card-arrow" style="color:#D97706">Details →</div>
+        </a>
+        <a class="card" href="stocks/KGC.html">
+          <div class="card-top" style="border-color:#B45309">
+            <div class="card-header">
+              <span class="sector-badge" style="background:#B4530920;color:#B45309">Gold</span>
+              <span class="flag-country">🇨🇦 Kanada</span>
+            </div>
+            <div class="card-title">
+              <span class="ticker" style="color:#B45309">KGC</span>
+              <span class="company">Kinross Gold</span>
+            </div>
+            <div class="price-row">
+              <span class="price">$32.49</span>
+              <span class="change pos">▲ 146.2% (12M)</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="metrics-grid">
+              <div class="metric">
+                <span class="metric-label">Kursziel Ø</span>
+                <span class="metric-val">$43.00</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Stopkurs</span>
+                <span class="metric-val stop-val">$27.30</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Upside</span>
+                <span class="metric-val upside-val">+32.3%</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">R/C</span>
+                <span class="metric-val rc-yellow">2.0</span>
+              </div>
+            </div>
+            <div class="upside-bar-wrap">
+              <div class="upside-bar" style="width:46.212021281273344%;background:#B45309"></div>
+            </div>
+            <div class="rating-row">
+              <span class="strong-buy-badge">⭐ Strong Buy</span>
+              <span class="analyst-counts">
+                <span class="buy-dot">▲7 Buy</span>
+                <span class="hold-dot"> · 1 Hold</span>
+                
+              </span>
+            </div>
+            <div class="last-action">🗓 RBC Upgrade Outperform PT $45 <em>(12.03.2026)</em></div>
+          </div>
+          <div class="card-arrow" style="color:#B45309">Details →</div>
+        </a>
+        <a class="card" href="stocks/NEM.html">
+          <div class="card-top" style="border-color:#F59E0B">
+            <div class="card-header">
+              <span class="sector-badge" style="background:#F59E0B20;color:#F59E0B">Gold</span>
+              <span class="flag-country">🇺🇸 USA</span>
+            </div>
+            <div class="card-title">
+              <span class="ticker" style="color:#F59E0B">NEM</span>
+              <span class="company">Newmont</span>
+            </div>
+            <div class="price-row">
+              <span class="price">$95.80</span>
+              <span class="change pos">▲ 113.3% (12M)</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="metrics-grid">
+              <div class="metric">
+                <span class="metric-label">Kursziel Ø</span>
+                <span class="metric-val">$130.00</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Stopkurs</span>
+                <span class="metric-val stop-val">$80.00</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Upside</span>
+                <span class="metric-val upside-val">+35.7%</span>
+              </div>
+              <div class="metric">
+                <span class="metric-label">R/C</span>
+                <span class="metric-val rc-yellow">2.2</span>
+              </div>
+            </div>
+            <div class="upside-bar-wrap">
+              <div class="upside-bar" style="width:50.99910527885476%;background:#F59E0B"></div>
+            </div>
+            <div class="rating-row">
+              <span class="strong-buy-badge">⭐ Strong Buy</span>
+              <span class="analyst-counts">
+                <span class="buy-dot">▲15 Buy</span>
+                <span class="hold-dot"> · 5 Hold</span>
+                <span class="sell-dot"> · 1 Sell</span>
+              </span>
+            </div>
+            <div class="last-action">🗓 Gold >$3.000 – Margen >70% <em>(11.03.2026)</em></div>
+          </div>
+          <div class="card-arrow" style="color:#F59E0B">Details →</div>
+        </a></div>
+</main>
+<footer>Alle Angaben basieren auf öffentlichen Analystenkonsens-Daten (Stand 25.03.2026). Keine Anlageberatung – alle Angaben ohne Gewähr.</footer>
+<script>
+function filterCards(sector,btn){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.card').forEach(c=>{
+    const badge=c.querySelector('.sector-badge');
+    c.style.display=(sector==='all'||badge.textContent===sector)?'flex':'none';
+  });
+}
+</script>
+</body></html>
